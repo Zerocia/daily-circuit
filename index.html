@@ -35,7 +35,7 @@
     <!-- ===================================================================== -->
     <header class="app-header">
       <h1 id="day-headline" class="editorial-title day-headline">DAY 1</h1>
-      <p id="day-subtitle" class="day-subtitle">Weekday · 3 Rounds · 5-Move Circuit</p>
+      <p id="day-subtitle" class="day-subtitle">Normal Day · 3 Rounds · ~20 min</p>
 
       <!-- Pre-Start Quick Action (shown when viewing dates before Dec 14, 2026) -->
       <div id="prestart-banner" class="prestart-banner matte-elevated is-hidden" role="status">
@@ -63,7 +63,7 @@
 
           <div class="date-nav-display">
             <div id="nav-date-label" class="nav-date-label">Mon, Dec 14, 2026</div>
-            <div id="nav-volume-label" class="nav-volume-label tabular-nums">Weekday · 3 Rounds</div>
+            <div id="nav-volume-label" class="nav-volume-label tabular-nums">Normal · 3 Rounds</div>
           </div>
 
           <button
@@ -133,9 +133,9 @@
     <!-- ===================================================================== -->
     <!-- CIRCUIT VIEW                                                          -->
     <!-- ===================================================================== -->
-    <div id="view-circuit" class="view-panel" role="tabpanel" aria-labelledby="tab-circuit">
+    <div id="view-circuit" class="view-panel" role="tabpanel" aria-labelledby="tab-circuit" data-show-cues="true">
       <!-- Hero Stage: 1:1 Procedural Light-Bloom Canvas + Precision Timer & Progress -->
-      <section class="hero-stage matte-card" aria-label="Workout Progress and Timer">
+      <section id="hero-stage" class="hero-stage matte-card" aria-label="Workout Progress and Timer">
         <div class="hero-grid">
           <!-- Left: Crisp Razor-Edged 1:1 Square Light-Bloom Canvas -->
           <div class="hero-bloom-col">
@@ -155,7 +155,7 @@
 
           <!-- Right: Precision Plank & Rest Timer + Session Progress -->
           <div class="hero-control-col">
-            <!-- Plank & Rest Timer Module -->
+            <!-- Plank, Stretch & Rest Timer Module -->
             <div id="timer-card" class="timer-card matte-elevated" data-timer-state="idle">
               <div class="timer-header">
                 <div class="timer-title-wrap">
@@ -184,7 +184,7 @@
                     0:30
                   </button>
                   <button type="button" data-preset="rest" class="preset-btn preset-btn-rest tabular-nums">
-                    Rest
+                    <span id="preset-rest-label">1:30 Rest</span>
                   </button>
                   <button
                     id="mute-btn"
@@ -208,10 +208,36 @@
                 </div>
               </div>
 
-              <!-- Digital Readout + Primary Controls -->
+              <!-- Animated SVG Progress Ring + Digital Readout + Primary Controls -->
               <div class="timer-main">
-                <div id="timer-display" class="timer-display tabular-nums" aria-live="off">
-                  01:00
+                <div class="timer-readout-group">
+                  <div class="timer-ring-wrap" aria-hidden="true">
+                    <svg
+                      id="timer-ring-svg"
+                      class="timer-ring-svg"
+                      width="56"
+                      height="56"
+                      viewBox="0 0 56 56"
+                      data-circumference="150.796"
+                    >
+                      <circle class="timer-ring-bezel" cx="28" cy="28" r="26.5" />
+                      <circle class="timer-ring-track" cx="28" cy="28" r="24" />
+                      <circle
+                        id="timer-ring-progress"
+                        class="timer-ring-progress"
+                        cx="28"
+                        cy="28"
+                        r="24"
+                        stroke-dasharray="150.796"
+                        stroke-dashoffset="0"
+                      />
+                    </svg>
+                    <span class="timer-ring-core" aria-hidden="true"></span>
+                  </div>
+
+                  <div id="timer-display" class="timer-display tabular-nums" aria-live="off">
+                    01:00
+                  </div>
                 </div>
 
                 <div class="timer-actions">
@@ -251,15 +277,7 @@
                 </div>
               </div>
 
-              <!-- Side-Plank "Run Other Side" Action (total30 mode) -->
-              <div id="other-side-wrap" class="timer-subbar is-hidden">
-                <span id="other-side-text" class="timer-subbar-text text-sage">First 30s side plank complete.</span>
-                <button id="other-side-btn" type="button" class="btn btn-amber-outline btn-sm">
-                  Run Other Side (0:30)
-                </button>
-              </div>
-
-              <!-- Side-Plank Seamless Left -> Right Transition Banner (each30 mode) -->
+              <!-- Side-Plank Seamless Left -> Right Transition Banner -->
               <div id="side-switch-banner" class="timer-subbar timer-subbar-switch is-hidden" role="status" aria-live="polite">
                 <span id="side-switch-text" class="timer-subbar-text">Switch to Right Side — starting in 5s</span>
                 <button id="side-switch-skip-btn" type="button" class="btn btn-amber-outline btn-sm">
@@ -269,10 +287,10 @@
 
               <!-- Between-Round Rest Prompt Banner -->
               <div id="rest-prompt-banner" class="timer-subbar timer-subbar-rest is-hidden" role="status" aria-live="polite">
-                <span id="rest-prompt-text" class="timer-subbar-text">Round complete — take a 60s rest?</span>
+                <span id="rest-prompt-text" class="timer-subbar-text">Round complete — take a 1:30 rest?</span>
                 <div class="timer-subbar-actions">
                   <button id="rest-prompt-start-btn" type="button" class="btn btn-sage-outline btn-sm">
-                    Start Rest
+                    Start 1:30 Rest
                   </button>
                   <button id="rest-prompt-dismiss-btn" type="button" class="btn btn-subtle btn-sm">
                     Skip
@@ -318,7 +336,7 @@
         </div>
 
         <!-- Live Session Totals Strip -->
-        <div class="totals-strip" aria-label="Session volume totals">
+        <div id="totals-strip" class="totals-strip" aria-label="Session volume totals">
           <div class="total-item">
             <div class="total-label">Push-ups</div>
             <div id="stat-pushups" class="total-value tabular-nums">0 / 30</div>
@@ -337,15 +355,389 @@
           </div>
           <div class="total-item total-item-wide">
             <div class="total-label">Plank Time</div>
-            <div id="stat-plank" class="total-value tabular-nums">0:00 / 2:30</div>
+            <div id="stat-plank" class="total-value tabular-nums">0:00 / 3:00</div>
           </div>
         </div>
       </section>
 
-      <!-- Rounds Checklist -->
+      <!-- =================================================================== -->
+      <!-- REST DAY CARD (Shown on Wed, Fri, Sun unless overridden)            -->
+      <!-- =================================================================== -->
+      <section id="rest-day-card" class="rest-day-card matte-card is-hidden" aria-label="Scheduled Rest Day">
+        <div class="rest-day-header">
+          <span class="rest-day-eyebrow">SCHEDULED RECOVERY</span>
+          <span class="streak-safe-badge">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <polyline points="9 12 11 14 15 10" />
+            </svg>
+            <span>Streak Protected</span>
+          </span>
+        </div>
+
+        <h2 class="editorial-title rest-day-title">Recovery Day</h2>
+        <p class="rest-day-copy">
+          Wed, Fri &amp; Sun are built-in recovery days so your muscles and joints rebuild cleanly around Saturday's heavy 5-round session and side-plank finisher. Your streak stays protected automatically.
+        </p>
+
+        <div class="rest-rhythm-grid" aria-label="Weekly training rhythm">
+          <div class="rest-rhythm-pill">
+            <span class="rhythm-days">MON · TUE · THU</span>
+            <span class="rhythm-detail">Normal · 3R (~20m)</span>
+          </div>
+          <div class="rest-rhythm-pill is-highlight-rest">
+            <span class="rhythm-days">WED · FRI · SUN</span>
+            <span class="rhythm-detail">Rest &amp; Rebuild</span>
+          </div>
+          <div class="rest-rhythm-pill is-highlight-sat">
+            <span class="rhythm-days">SATURDAY</span>
+            <span class="rhythm-detail">Heavy · 5R + Finisher</span>
+          </div>
+        </div>
+
+        <div class="rest-day-actions">
+          <button id="rest-train-normal-btn" type="button" class="btn btn-amber-outline">
+            Train Normal (3R)
+          </button>
+          <button id="rest-train-quick-btn" type="button" class="btn btn-ghost">
+            Quick Session (2R)
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SESSION MODIFIERS STRIP (Hidden on un-overridden Rest Days)         -->
+      <!-- =================================================================== -->
+      <section id="session-modifiers" class="modifiers-strip" aria-label="Session modifiers">
+        <div class="modifiers-pills" role="group" aria-label="Workout session modifiers">
+          <button
+            id="mod-sore-legs-btn"
+            type="button"
+            class="modifier-pill"
+            aria-pressed="false"
+            title="Halve squats to 10 reps per round for jump-training days"
+          >
+            <span class="modifier-dot" aria-hidden="true"></span>
+            <span class="modifier-label">Sore Legs (½ Squats)</span>
+          </button>
+
+          <button
+            id="mod-short-time-btn"
+            type="button"
+            class="modifier-pill"
+            aria-pressed="false"
+            title="Switch to a quick 2-round session with side plank on Round 2"
+          >
+            <span class="modifier-dot" aria-hidden="true"></span>
+            <span class="modifier-label">Short on Time (2R)</span>
+          </button>
+
+          <button
+            id="mod-form-cues-btn"
+            type="button"
+            class="modifier-pill is-active"
+            aria-pressed="true"
+            title="Show or hide concise form cues under each exercise"
+          >
+            <span class="modifier-dot" aria-hidden="true"></span>
+            <span class="modifier-label">Form Cues</span>
+          </button>
+        </div>
+
+        <button
+          id="rest-return-btn"
+          type="button"
+          class="btn btn-subtle btn-sm rest-return-btn is-hidden"
+          title="Return this day to a scheduled Rest Day"
+        >
+          Back to Rest Day
+        </button>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- WARM-UP CARD (3 MIN · COLLAPSIBLE)                                  -->
+      <!-- =================================================================== -->
+      <section id="warmup-section" class="phase-card matte-card is-warmup" aria-label="Warm-up">
+        <div class="phase-header">
+          <button
+            id="warmup-toggle-btn"
+            type="button"
+            class="phase-toggle-btn"
+            aria-expanded="true"
+            aria-controls="warmup-body"
+          >
+            <span class="phase-chevron" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </span>
+            <span class="phase-heading-group">
+              <span class="phase-title-row">
+                <span class="editorial-title phase-title">Warm-Up</span>
+                <span class="phase-duration-badge tabular-nums">3 MIN</span>
+                <span id="warmup-count" class="phase-count tabular-nums">0/4</span>
+              </span>
+              <span class="phase-subtitle">Joint prep &amp; core activation before Round 1</span>
+            </span>
+          </button>
+
+          <button id="warmup-check-all-btn" type="button" class="phase-check-all-btn">
+            Check All
+          </button>
+        </div>
+
+        <div id="warmup-body" class="phase-body">
+          <div class="phase-body-inner">
+            <ul id="warmup-list" class="phase-list">
+              <li class="exercise-row phase-row" data-phase="warmup" data-item-id="wu-arm-circles">
+                <button type="button" class="exercise-toggle" role="checkbox" aria-checked="false">
+                  <span class="check-box" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline class="check-path" points="3.2 8.4 6.5 11.7 13 4.5" />
+                    </svg>
+                  </span>
+                  <span class="exercise-text-col">
+                    <span class="exercise-info">
+                      <span class="exercise-num tabular-nums">01</span>
+                      <span class="exercise-name">Arm circles</span>
+                    </span>
+                  </span>
+                </button>
+                <div class="exercise-right">
+                  <span class="exercise-metric tabular-nums">~45s</span>
+                </div>
+              </li>
+
+              <li class="exercise-row phase-row" data-phase="warmup" data-item-id="wu-torso-twists">
+                <button type="button" class="exercise-toggle" role="checkbox" aria-checked="false">
+                  <span class="check-box" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline class="check-path" points="3.2 8.4 6.5 11.7 13 4.5" />
+                    </svg>
+                  </span>
+                  <span class="exercise-text-col">
+                    <span class="exercise-info">
+                      <span class="exercise-num tabular-nums">02</span>
+                      <span class="exercise-name">Torso twists</span>
+                    </span>
+                  </span>
+                </button>
+                <div class="exercise-right">
+                  <span class="exercise-metric tabular-nums">~45s</span>
+                </div>
+              </li>
+
+              <li class="exercise-row phase-row" data-phase="warmup" data-item-id="wu-half-squats">
+                <button type="button" class="exercise-toggle" role="checkbox" aria-checked="false">
+                  <span class="check-box" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline class="check-path" points="3.2 8.4 6.5 11.7 13 4.5" />
+                    </svg>
+                  </span>
+                  <span class="exercise-text-col">
+                    <span class="exercise-info">
+                      <span class="exercise-num tabular-nums">03</span>
+                      <span class="exercise-name">15 half-squats</span>
+                    </span>
+                  </span>
+                </button>
+                <div class="exercise-right">
+                  <span class="exercise-metric tabular-nums">15 reps</span>
+                </div>
+              </li>
+
+              <li class="exercise-row phase-row" data-phase="warmup" data-item-id="wu-shoulder-taps">
+                <button type="button" class="exercise-toggle" role="checkbox" aria-checked="false">
+                  <span class="check-box" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline class="check-path" points="3.2 8.4 6.5 11.7 13 4.5" />
+                    </svg>
+                  </span>
+                  <span class="exercise-text-col">
+                    <span class="exercise-info">
+                      <span class="exercise-num tabular-nums">04</span>
+                      <span class="exercise-name">10 slow plank shoulder taps</span>
+                    </span>
+                  </span>
+                </button>
+                <div class="exercise-right">
+                  <span class="exercise-metric tabular-nums">10 reps</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- CORE CIRCUIT ROUNDS CHECKLIST (+ SATURDAY SIDE-PLANK FINISHER)      -->
+      <!-- =================================================================== -->
       <main id="rounds-container" class="rounds-list" aria-label="Workout Rounds">
         <!-- Rendered dynamically by src/app.js -->
       </main>
+
+      <!-- =================================================================== -->
+      <!-- COOL-DOWN CARD (3 MIN · COLLAPSIBLE · 0:30 STRETCH TIMERS)          -->
+      <!-- =================================================================== -->
+      <section id="cooldown-section" class="phase-card matte-card is-cooldown" aria-label="Cool-down stretches">
+        <div class="phase-header">
+          <button
+            id="cooldown-toggle-btn"
+            type="button"
+            class="phase-toggle-btn"
+            aria-expanded="true"
+            aria-controls="cooldown-body"
+          >
+            <span class="phase-chevron" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </span>
+            <span class="phase-heading-group">
+              <span class="phase-title-row">
+                <span class="editorial-title phase-title">Cool-Down</span>
+                <span class="phase-duration-badge tabular-nums">3 MIN</span>
+                <span id="cooldown-count" class="phase-count tabular-nums">0/4</span>
+              </span>
+              <span class="phase-subtitle">Slow breathing · tap 0:30 for guided stretch timer</span>
+            </span>
+          </button>
+
+          <button id="cooldown-check-all-btn" type="button" class="phase-check-all-btn">
+            Check All
+          </button>
+        </div>
+
+        <div id="cooldown-body" class="phase-body">
+          <div class="phase-body-inner">
+            <ul id="cooldown-list" class="phase-list">
+              <li class="exercise-row phase-row" data-phase="cooldown" data-item-id="cd-chest">
+                <button type="button" class="exercise-toggle" role="checkbox" aria-checked="false">
+                  <span class="check-box" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline class="check-path" points="3.2 8.4 6.5 11.7 13 4.5" />
+                    </svg>
+                  </span>
+                  <span class="exercise-text-col">
+                    <span class="exercise-info">
+                      <span class="exercise-num tabular-nums">01</span>
+                      <span class="exercise-name">Chest stretch</span>
+                    </span>
+                  </span>
+                </button>
+                <div class="exercise-right">
+                  <button
+                    type="button"
+                    class="stretch-timer-btn tabular-nums"
+                    data-stretch-id="cd-chest"
+                    data-stretch-seconds="30"
+                    data-stretch-label="Chest stretch"
+                    aria-label="Start 30 second timer for Chest stretch"
+                  >
+                    <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                      <polygon points="4 2.5 13.5 8 4 13.5 4 2.5" />
+                    </svg>
+                    <span>0:30</span>
+                  </button>
+                </div>
+              </li>
+
+              <li class="exercise-row phase-row" data-phase="cooldown" data-item-id="cd-quad">
+                <button type="button" class="exercise-toggle" role="checkbox" aria-checked="false">
+                  <span class="check-box" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline class="check-path" points="3.2 8.4 6.5 11.7 13 4.5" />
+                    </svg>
+                  </span>
+                  <span class="exercise-text-col">
+                    <span class="exercise-info">
+                      <span class="exercise-num tabular-nums">02</span>
+                      <span class="exercise-name">Quad stretch</span>
+                    </span>
+                  </span>
+                </button>
+                <div class="exercise-right">
+                  <button
+                    type="button"
+                    class="stretch-timer-btn tabular-nums"
+                    data-stretch-id="cd-quad"
+                    data-stretch-seconds="30"
+                    data-stretch-label="Quad stretch"
+                    aria-label="Start 30 second timer for Quad stretch"
+                  >
+                    <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                      <polygon points="4 2.5 13.5 8 4 13.5 4 2.5" />
+                    </svg>
+                    <span>0:30</span>
+                  </button>
+                </div>
+              </li>
+
+              <li class="exercise-row phase-row" data-phase="cooldown" data-item-id="cd-childs-pose">
+                <button type="button" class="exercise-toggle" role="checkbox" aria-checked="false">
+                  <span class="check-box" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline class="check-path" points="3.2 8.4 6.5 11.7 13 4.5" />
+                    </svg>
+                  </span>
+                  <span class="exercise-text-col">
+                    <span class="exercise-info">
+                      <span class="exercise-num tabular-nums">03</span>
+                      <span class="exercise-name">Child's pose / back</span>
+                    </span>
+                  </span>
+                </button>
+                <div class="exercise-right">
+                  <button
+                    type="button"
+                    class="stretch-timer-btn tabular-nums"
+                    data-stretch-id="cd-childs-pose"
+                    data-stretch-seconds="30"
+                    data-stretch-label="Child's pose"
+                    aria-label="Start 30 second timer for Child's pose"
+                  >
+                    <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                      <polygon points="4 2.5 13.5 8 4 13.5 4 2.5" />
+                    </svg>
+                    <span>0:30</span>
+                  </button>
+                </div>
+              </li>
+
+              <li class="exercise-row phase-row" data-phase="cooldown" data-item-id="cd-cobra">
+                <button type="button" class="exercise-toggle" role="checkbox" aria-checked="false">
+                  <span class="check-box" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline class="check-path" points="3.2 8.4 6.5 11.7 13 4.5" />
+                    </svg>
+                  </span>
+                  <span class="exercise-text-col">
+                    <span class="exercise-info">
+                      <span class="exercise-num tabular-nums">04</span>
+                      <span class="exercise-name">Cobra / abs</span>
+                    </span>
+                  </span>
+                </button>
+                <div class="exercise-right">
+                  <button
+                    type="button"
+                    class="stretch-timer-btn tabular-nums"
+                    data-stretch-id="cd-cobra"
+                    data-stretch-seconds="30"
+                    data-stretch-label="Cobra stretch"
+                    aria-label="Start 30 second timer for Cobra stretch"
+                  >
+                    <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                      <polygon points="4 2.5 13.5 8 4 13.5 4 2.5" />
+                    </svg>
+                    <span>0:30</span>
+                  </button>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
     </div>
 
     <!-- ===================================================================== -->
@@ -358,7 +750,7 @@
           <div class="stat-card-eyebrow">Current Streak</div>
           <div class="stat-card-value-row">
             <span id="history-streak" class="stat-card-number text-amber tabular-nums">0</span>
-            <span class="stat-card-unit">consecutive days</span>
+            <span class="stat-card-unit">workout days</span>
           </div>
         </div>
 
@@ -384,7 +776,7 @@
         <div class="section-header">
           <div>
             <h2 class="editorial-title section-title">28-Day Timeline</h2>
-            <p class="section-subtitle">4-week view — tap any date to inspect or log that session</p>
+            <p class="section-subtitle">4-week view — scheduled rest days preserve your streak</p>
           </div>
           <div class="timeline-legend">
             <span class="legend-item">
@@ -394,7 +786,10 @@
               <span class="legend-swatch swatch-partial" aria-hidden="true"></span> Partial
             </span>
             <span class="legend-item">
-              <span class="legend-swatch swatch-weekend" aria-hidden="true"></span> Weekend (5R)
+              <span class="legend-swatch swatch-rest-day" aria-hidden="true"></span> Rest Day
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch swatch-weekend" aria-hidden="true"></span> Sat Heavy (5R)
             </span>
             <span class="legend-item">
               <span class="legend-dot" aria-hidden="true"></span> Note
@@ -533,7 +928,7 @@
       <div class="modal-header">
         <div>
           <h2 id="settings-modal-title" class="editorial-title modal-title">Settings &amp; Backup</h2>
-          <p class="modal-subtitle">Customize timers, final-round planks, and local backups</p>
+          <p class="modal-subtitle">Customize rest timers, cues, scaling, and local backups</p>
         </div>
         <button
           id="settings-close-btn"
@@ -549,17 +944,16 @@
       </div>
 
       <div class="modal-body">
-        <!-- Setting: Rest Timer Duration -->
+        <!-- Setting: Rest Timer Duration (60s, 90s [default], 120s) -->
         <div class="setting-block">
           <div class="setting-label-row">
             <span class="setting-label">Between-Round Rest Timer</span>
-            <span class="setting-hint">Default 60s</span>
+            <span class="setting-hint">Default 90s</span>
           </div>
-          <div class="segmented-group" role="group" aria-label="Rest timer duration">
-            <button type="button" class="rest-duration-btn tabular-nums" data-rest-seconds="30">30s</button>
-            <button type="button" class="rest-duration-btn tabular-nums" data-rest-seconds="45">45s</button>
-            <button type="button" class="rest-duration-btn tabular-nums is-active" data-rest-seconds="60">60s</button>
-            <button type="button" class="rest-duration-btn tabular-nums" data-rest-seconds="90">90s</button>
+          <div class="segmented-group segmented-group-3" role="group" aria-label="Rest timer duration">
+            <button type="button" class="rest-duration-btn tabular-nums" data-rest-seconds="60">60s</button>
+            <button type="button" class="rest-duration-btn tabular-nums is-active" data-rest-seconds="90">90s</button>
+            <button type="button" class="rest-duration-btn tabular-nums" data-rest-seconds="120">120s</button>
           </div>
         </div>
 
@@ -581,40 +975,11 @@
           </button>
         </div>
 
-        <!-- Setting: Side-Plank Mode -->
-        <div class="setting-block">
-          <div class="setting-label-row">
-            <span class="setting-label">Final Round Side-Plank Mode</span>
-          </div>
-          <div class="mode-option-group" role="radiogroup" aria-label="Side plank mode">
-            <button
-              type="button"
-              role="radio"
-              aria-checked="true"
-              class="sideplank-mode-btn is-active"
-              data-sideplank-mode="total30"
-            >
-              <span class="mode-option-title">30s total</span>
-              <span class="mode-option-desc">2:30 weekday / 4:30 weekend plank totals + optional Run Other Side button</span>
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked="false"
-              class="sideplank-mode-btn"
-              data-sideplank-mode="each30"
-            >
-              <span class="mode-option-title">30s each side (L + R)</span>
-              <span class="mode-option-desc">Sequential Left 0:30 → 5s switch → Right 0:30 (3:00 weekday / 5:00 weekend)</span>
-            </button>
-          </div>
-        </div>
-
         <!-- Setting: Sound Chimes -->
         <div class="setting-row">
           <div class="setting-row-text">
             <div class="setting-label">Audio Chimes</div>
-            <div class="setting-desc">Soft Web Audio cues for start, 3-2-1 countdown, and completion</div>
+            <div class="setting-desc">Soft Web Audio cues for start, 3-2-1 countdown, side swap, and completion</div>
           </div>
           <button
             id="setting-sound-toggle"
@@ -626,6 +991,39 @@
           >
             <span class="toggle-thumb" aria-hidden="true"></span>
           </button>
+        </div>
+
+        <!-- Compact Quick Scaling Guide (Too Hard / Too Easy) -->
+        <div id="scaling-guide" class="setting-block setting-block-divider">
+          <div class="setting-label-row">
+            <span class="setting-label">Quick Scaling Guide</span>
+            <span class="setting-hint">Adjust intensity anytime</span>
+          </div>
+          <div class="scaling-grid">
+            <div class="scaling-card scaling-card-ease matte-elevated">
+              <div class="scaling-card-head">
+                <span class="scaling-badge badge-ease">Too Hard</span>
+              </div>
+              <ul class="scaling-list">
+                <li><strong>Push-ups:</strong> Hands elevated on sturdy desk/bench or drop to knees</li>
+                <li><strong>Squats:</strong> Toggle <em>Sore Legs (½ Squats)</em> for 10 reps/round</li>
+                <li><strong>Sit-ups:</strong> Swap half for slow dead bugs if lower back tightens</li>
+                <li><strong>Planks:</strong> Pause 10s if hips sag; reset braced before finishing</li>
+              </ul>
+            </div>
+
+            <div class="scaling-card scaling-card-push matte-elevated">
+              <div class="scaling-card-head">
+                <span class="scaling-badge badge-push">Too Easy</span>
+              </div>
+              <ul class="scaling-list">
+                <li><strong>Push-ups:</strong> Slow 3s lower, chest pause, or elevate feet</li>
+                <li><strong>Squats:</strong> 3s tempo lower or pause 2s at bottom</li>
+                <li><strong>Snow Angels:</strong> Hold light water bottles or do table inverted rows</li>
+                <li><strong>Planks:</strong> Add full-body RKC squeeze or extend +15s</li>
+              </ul>
+            </div>
+          </div>
         </div>
 
         <!-- Setting: JSON Export / Import Backup -->

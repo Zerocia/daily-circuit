@@ -1,5 +1,5 @@
 /**
- * Daily Circuit — Synthesized Web Audio Engine & Drift-Free Precision Timer
+ * Daily Circuit — Synthesized Web Audio Engine & Drift-Free Precision Timer (v4)
  * Dependency-free IIFE exposing window.DailyCircuitTimer (file:// and bundle safe).
  */
 (function (global) {
@@ -34,6 +34,7 @@
     }
 
     var audioCtx = null;
+    var masterOut = null;
 
     function readStoredMute(key, fallback) {
       try {
@@ -64,6 +65,26 @@
           var Ctx = global.AudioContext || global.webkitAudioContext;
           if (!Ctx) return null;
           audioCtx = new Ctx();
+
+          // Transparent safety limiter/compressor prevents clipping when lush chords overlap
+          if (audioCtx && typeof audioCtx.createDynamicsCompressor === 'function') {
+            try {
+              var comp = audioCtx.createDynamicsCompressor();
+              if (comp.threshold && typeof comp.threshold.setValueAtTime === 'function') {
+                comp.threshold.setValueAtTime(-6, audioCtx.currentTime);
+                comp.knee.setValueAtTime(12, audioCtx.currentTime);
+                comp.ratio.setValueAtTime(4, audioCtx.currentTime);
+                comp.attack.setValueAtTime(0.004, audioCtx.currentTime);
+                comp.release.setValueAtTime(0.18, audioCtx.currentTime);
+              }
+              comp.connect(audioCtx.destination);
+              masterOut = comp;
+            } catch (_) {
+              masterOut = audioCtx.destination;
+            }
+          } else if (audioCtx) {
+            masterOut = audioCtx.destination;
+          }
         }
         if (audioCtx && audioCtx.state === 'suspended') {
           var resumePromise = audioCtx.resume();
@@ -135,14 +156,14 @@
           var filter = ctx.createBiquadFilter();
           filter.type = 'lowpass';
           filter.frequency.setValueAtTime(spec.cutoff || 2200, t0);
-          filter.Q.setValueAtTime(0.7, t0);
+          filter.Q.setValueAtTime(spec.q || 0.7, t0);
           osc.connect(filter);
           filter.connect(gainNode);
         } else {
           osc.connect(gainNode);
         }
 
-        gainNode.connect(ctx.destination);
+        gainNode.connect(masterOut || ctx.destination);
         osc.start(t0);
         osc.stop(tEnd + 0.025);
       } catch (_) {
@@ -182,26 +203,48 @@
     }
 
     /**
-     * Distinct rising two-note interval (D5 -> A5) signaling Left -> Right side-plank switch.
+     * Unmistakably distinct, crisp 3-pulse rising quartal beacon ("ta-ta-DING!": E5 -> A5 -> D6)
+     * so the user holding Left Side Plank immediately knows to flip to Right Side without looking.
      */
     function playSwitchSide() {
-      schedulePartial({ freq: 587.33, offset: 0, duration: 0.22, gain: 0.12, attack: 0.012, type: 'sine' });
-      schedulePartial({ freq: 1174.66, offset: 0, duration: 0.16, gain: 0.035, attack: 0.01, type: 'sine' });
-      schedulePartial({ freq: 880.0, offset: 0.13, duration: 0.34, gain: 0.13, attack: 0.012, type: 'sine' });
-      schedulePartial({ freq: 1760.0, offset: 0.13, duration: 0.22, gain: 0.035, attack: 0.01, type: 'sine' });
+      // Pulse 1 (0ms): Crisp percussive bell tap on E5 + B5 harmonic
+      schedulePartial({ freq: 659.25, offset: 0, duration: 0.105, gain: 0.165, attack: 0.006, type: 'sine' });
+      schedulePartial({ freq: 987.77, offset: 0, duration: 0.085, gain: 0.075, attack: 0.006, type: 'triangle', cutoff: 2800 });
+
+      // Pulse 2 (115ms): Stepping up fourth to A5 + E6 harmonic
+      schedulePartial({ freq: 880.0, offset: 0.115, duration: 0.11, gain: 0.175, attack: 0.006, type: 'sine' });
+      schedulePartial({ freq: 1318.51, offset: 0.115, duration: 0.09, gain: 0.08, attack: 0.006, type: 'triangle', cutoff: 3000 });
+
+      // Pulse 3 (240ms): Bright, clear landing chime on D6 + D5 warm body + A6 bell overtone
+      schedulePartial({ freq: 587.33, offset: 0.24, duration: 0.36, gain: 0.115, attack: 0.008, type: 'triangle', cutoff: 2400 });
+      schedulePartial({ freq: 1174.66, offset: 0.24, duration: 0.44, gain: 0.195, attack: 0.007, type: 'sine' });
+      schedulePartial({ freq: 1760.0, offset: 0.245, duration: 0.30, gain: 0.065, attack: 0.007, type: 'sine' });
     }
 
     /**
-     * Calm, uplifting breath-in triad (G4 -> C5 -> E5) when between-round rest finishes.
+     * Calm, uplifting breath-in triad (G4 -> C5 -> E5) when between-round 90s rest finishes.
      */
     function playRestDone() {
-      schedulePartial({ freq: 392.0, offset: 0, duration: 0.36, gain: 0.10, attack: 0.018, type: 'triangle', cutoff: 1800 });
-      schedulePartial({ freq: 523.25, offset: 0.09, duration: 0.38, gain: 0.11, attack: 0.016, type: 'sine' });
-      schedulePartial({ freq: 659.25, offset: 0.18, duration: 0.48, gain: 0.11, attack: 0.016, type: 'sine' });
+      schedulePartial({ freq: 392.0, offset: 0, duration: 0.38, gain: 0.105, attack: 0.018, type: 'triangle', cutoff: 1800 });
+      schedulePartial({ freq: 523.25, offset: 0.095, duration: 0.40, gain: 0.115, attack: 0.016, type: 'sine' });
+      schedulePartial({ freq: 659.25, offset: 0.19, duration: 0.50, gain: 0.115, attack: 0.016, type: 'sine' });
     }
 
     /**
-     * Warm major-add9 arpeggiated completion chord (C5 - E5 - G5 - C6 - D6 shimmer).
+     * Gentle, warm two-note singing-bowl chime (F4 -> A4 + soft F5 harmonic) for 30s cool-down stretches.
+     */
+    function playStretchDone() {
+      // Note 1: Warm mellow F4 fundamental + soft C5 fifth warmth
+      schedulePartial({ freq: 349.23, offset: 0, duration: 0.56, gain: 0.125, attack: 0.024, type: 'sine' });
+      schedulePartial({ freq: 523.25, offset: 0.01, duration: 0.44, gain: 0.045, attack: 0.026, type: 'triangle', cutoff: 1450 });
+
+      // Note 2: Serene rising major-third A4 + gentle F5 singing-bowl shimmer
+      schedulePartial({ freq: 440.0, offset: 0.195, duration: 0.74, gain: 0.13, attack: 0.024, type: 'sine' });
+      schedulePartial({ freq: 698.46, offset: 0.205, duration: 0.66, gain: 0.068, attack: 0.026, type: 'sine' });
+    }
+
+    /**
+     * Warm major-add9 arpeggiated completion chord (C5 - E5 - G5 - C6 - D6 shimmer) for a single plank/round.
      */
     function playComplete() {
       schedulePartial({ freq: 523.25, offset: 0, duration: 0.62, gain: 0.13, attack: 0.015, type: 'sine' });
@@ -209,6 +252,26 @@
       schedulePartial({ freq: 783.99, offset: 0.15, duration: 0.70, gain: 0.12, attack: 0.015, type: 'triangle', cutoff: 2400 });
       schedulePartial({ freq: 1046.5, offset: 0.23, duration: 0.85, gain: 0.105, attack: 0.015, type: 'sine' });
       schedulePartial({ freq: 1174.66, offset: 0.31, duration: 0.78, gain: 0.045, attack: 0.02, type: 'sine' });
+    }
+
+    /**
+     * Rich, uplifting two-octave Cmaj9 harp-bell arpeggio & sustained chord bloom for 100% full workout completion.
+     */
+    function playSessionComplete() {
+      // Warm C4 + G4 harmonic foundation
+      schedulePartial({ freq: 261.63, offset: 0, duration: 1.35, gain: 0.12, attack: 0.02, type: 'triangle', cutoff: 1250 });
+      schedulePartial({ freq: 392.0, offset: 0.04, duration: 1.25, gain: 0.085, attack: 0.02, type: 'sine' });
+
+      // Ascending Cmaj9 arpeggio cascade (C5 -> E5 -> G5 -> B5 -> D6)
+      schedulePartial({ freq: 523.25, offset: 0.07, duration: 1.15, gain: 0.13, attack: 0.015, type: 'sine' });
+      schedulePartial({ freq: 659.25, offset: 0.155, duration: 1.10, gain: 0.12, attack: 0.015, type: 'sine' });
+      schedulePartial({ freq: 783.99, offset: 0.24, duration: 1.12, gain: 0.125, attack: 0.015, type: 'triangle', cutoff: 2300 });
+      schedulePartial({ freq: 987.77, offset: 0.325, duration: 1.12, gain: 0.095, attack: 0.016, type: 'sine' });
+      schedulePartial({ freq: 1174.66, offset: 0.41, duration: 1.20, gain: 0.105, attack: 0.016, type: 'sine' });
+
+      // Radiant C6 + G6 octave crown bloom
+      schedulePartial({ freq: 1046.5, offset: 0.50, duration: 1.38, gain: 0.13, attack: 0.018, type: 'sine' });
+      schedulePartial({ freq: 1567.98, offset: 0.515, duration: 1.28, gain: 0.078, attack: 0.02, type: 'sine' });
     }
 
     /**
@@ -228,7 +291,9 @@
       playTick: playTick,
       playSwitchSide: playSwitchSide,
       playRestDone: playRestDone,
+      playStretchDone: playStretchDone,
       playComplete: playComplete,
+      playSessionComplete: playSessionComplete,
       playCheck: playCheck
     };
   }
