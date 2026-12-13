@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0D0E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Daily Circuit" />
+  <title>Daily Circuit — Calisthenics Tracker</title>
+
+  <!-- PWA Manifest & App Icons -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+
+  <!-- Google Fonts with crisp local fallbacks for 100% offline resilience -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600;700&family=Julius+Sans+One&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <!-- Full-page subtle analog grain overlay -->
+  <canvas id="page-grain-overlay" aria-hidden="true"></canvas>
+
+  <!-- Main Application Shell -->
+  <div class="app-shell">
+    <!-- ===================================================================== -->
+    <!-- SYMMETRICAL EDITORIAL HEADER                                          -->
+    <!-- ===================================================================== -->
+    <header class="app-header">
+      <h1 id="day-headline" class="editorial-title day-headline">DAY 1</h1>
+      <p id="day-subtitle" class="day-subtitle">Weekday · 3 Rounds · 5-Move Circuit</p>
+
+      <!-- Pre-Start Quick Action (shown when viewing dates before Dec 14, 2026) -->
+      <div id="prestart-banner" class="prestart-banner matte-elevated is-hidden" role="status">
+        <span class="prestart-text">Day 1 starts Mon, Dec 14, 2026 — you can still log a warm-up today.</span>
+        <button id="jump-day1-btn" type="button" class="btn btn-amber btn-sm">
+          Jump to Day 1 (Dec 14)
+        </button>
+      </div>
+
+      <!-- Date Navigation & View Controls -->
+      <div class="header-controls">
+        <!-- Date Navigator -->
+        <div class="date-nav matte-card" role="group" aria-label="Date navigation">
+          <button
+            id="prev-day-btn"
+            type="button"
+            class="icon-btn"
+            aria-label="Previous day"
+            title="Previous day (Left Arrow)"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+
+          <div class="date-nav-display">
+            <div id="nav-date-label" class="nav-date-label">Mon, Dec 14, 2026</div>
+            <div id="nav-volume-label" class="nav-volume-label tabular-nums">Weekday · 3 Rounds</div>
+          </div>
+
+          <button
+            id="next-day-btn"
+            type="button"
+            class="icon-btn"
+            aria-label="Next day"
+            title="Next day (Right Arrow)"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Right Controls: Return to Today + Tabs + Settings -->
+        <div class="header-actions">
+          <button
+            id="return-today-btn"
+            type="button"
+            class="btn btn-ghost is-hidden"
+          >
+            Return to Today
+          </button>
+
+          <div class="tab-bar matte-card" role="tablist" aria-label="View switcher">
+            <button
+              id="tab-circuit"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="view-circuit"
+              class="tab-btn is-active"
+            >
+              Circuit
+            </button>
+            <button
+              id="tab-history"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="view-history"
+              class="tab-btn"
+            >
+              History
+            </button>
+          </div>
+
+          <button
+            id="settings-btn"
+            type="button"
+            class="icon-btn icon-btn-bordered matte-card"
+            aria-label="Settings and Backup"
+            aria-haspopup="dialog"
+            aria-controls="settings-modal"
+            title="Settings &amp; Backup"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- CIRCUIT VIEW                                                          -->
+    <!-- ===================================================================== -->
+    <div id="view-circuit" class="view-panel" role="tabpanel" aria-labelledby="tab-circuit">
+      <!-- Hero Stage: 1:1 Procedural Light-Bloom Canvas + Precision Timer & Progress -->
+      <section class="hero-stage matte-card" aria-label="Workout Progress and Timer">
+        <div class="hero-grid">
+          <!-- Left: Crisp Razor-Edged 1:1 Square Light-Bloom Canvas -->
+          <div class="hero-bloom-col">
+            <div class="bloom-frame">
+              <canvas
+                id="bloom-canvas"
+                class="bloom-canvas"
+                aria-label="Dynamic workout progress light bloom"
+              ></canvas>
+            </div>
+            <div class="bloom-meta tabular-nums">
+              <span id="bloom-state-label" class="bloom-state state-resting">RESTING</span>
+              <span class="meta-divider" aria-hidden="true">/</span>
+              <span id="hero-percent-label" class="hero-percent">0% COMPLETE</span>
+            </div>
+          </div>
+
+          <!-- Right: Precision Plank & Rest Timer + Session Progress -->
+          <div class="hero-control-col">
+            <!-- Plank & Rest Timer Module -->
+            <div id="timer-card" class="timer-card matte-elevated" data-timer-state="idle">
+              <div class="timer-header">
+                <div class="timer-title-wrap">
+                  <div class="timer-eyebrow-row">
+                    <span id="timer-mode-badge" class="timer-mode-badge">Plank Timer</span>
+                    <span
+                      id="wakelock-indicator"
+                      class="wakelock-indicator is-hidden"
+                      title="Screen Wake Lock active"
+                      aria-live="polite"
+                    >
+                      <span class="wakelock-dot" aria-hidden="true"></span>
+                      <span>Awake</span>
+                    </span>
+                  </div>
+                  <div id="timer-context-label" class="timer-context-label">
+                    Round 1 · Front Plank
+                  </div>
+                </div>
+
+                <div class="timer-presets" role="group" aria-label="Timer presets and audio">
+                  <button type="button" data-preset="60" class="preset-btn is-active tabular-nums">
+                    1:00
+                  </button>
+                  <button type="button" data-preset="30" class="preset-btn tabular-nums">
+                    0:30
+                  </button>
+                  <button type="button" data-preset="rest" class="preset-btn preset-btn-rest tabular-nums">
+                    Rest
+                  </button>
+                  <button
+                    id="mute-btn"
+                    type="button"
+                    class="mute-btn"
+                    aria-label="Toggle sound"
+                    aria-pressed="false"
+                    title="Toggle sound (M)"
+                  >
+                    <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                    </svg>
+                    <svg id="icon-sound-off" class="is-hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                      <line x1="23" y1="9" x2="17" y2="15" />
+                      <line x1="17" y1="9" x2="23" y2="15" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Digital Readout + Primary Controls -->
+              <div class="timer-main">
+                <div id="timer-display" class="timer-display tabular-nums" aria-live="off">
+                  01:00
+                </div>
+
+                <div class="timer-actions">
+                  <button id="timer-toggle-btn" type="button" class="btn btn-amber timer-toggle-btn">
+                    <svg id="timer-play-icon" class="icon-play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                      <polygon points="4 2.5 13.5 8 4 13.5 4 2.5" />
+                    </svg>
+                    <svg id="timer-pause-icon" class="is-hidden" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                      <line x1="5.5" y1="3" x2="5.5" y2="13" />
+                      <line x1="10.5" y1="3" x2="10.5" y2="13" />
+                    </svg>
+                    <span id="timer-toggle-text">Start</span>
+                  </button>
+
+                  <button
+                    id="timer-add15-btn"
+                    type="button"
+                    class="btn btn-ghost btn-mono timer-adjust-btn tabular-nums"
+                    aria-label="Add 15 seconds"
+                    title="Add 15 seconds"
+                  >
+                    +15s
+                  </button>
+
+                  <button
+                    id="timer-reset-btn"
+                    type="button"
+                    class="icon-btn icon-btn-bordered"
+                    aria-label="Reset timer"
+                    title="Reset timer"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Side-Plank "Run Other Side" Action (total30 mode) -->
+              <div id="other-side-wrap" class="timer-subbar is-hidden">
+                <span id="other-side-text" class="timer-subbar-text text-sage">First 30s side plank complete.</span>
+                <button id="other-side-btn" type="button" class="btn btn-amber-outline btn-sm">
+                  Run Other Side (0:30)
+                </button>
+              </div>
+
+              <!-- Side-Plank Seamless Left -> Right Transition Banner (each30 mode) -->
+              <div id="side-switch-banner" class="timer-subbar timer-subbar-switch is-hidden" role="status" aria-live="polite">
+                <span id="side-switch-text" class="timer-subbar-text">Switch to Right Side — starting in 5s</span>
+                <button id="side-switch-skip-btn" type="button" class="btn btn-amber-outline btn-sm">
+                  Start Right Now
+                </button>
+              </div>
+
+              <!-- Between-Round Rest Prompt Banner -->
+              <div id="rest-prompt-banner" class="timer-subbar timer-subbar-rest is-hidden" role="status" aria-live="polite">
+                <span id="rest-prompt-text" class="timer-subbar-text">Round complete — take a 60s rest?</span>
+                <div class="timer-subbar-actions">
+                  <button id="rest-prompt-start-btn" type="button" class="btn btn-sage-outline btn-sm">
+                    Start Rest
+                  </button>
+                  <button id="rest-prompt-dismiss-btn" type="button" class="btn btn-subtle btn-sm">
+                    Skip
+                  </button>
+                </div>
+              </div>
+
+              <!-- Linear Timer Progress Track -->
+              <div class="timer-progress-track" aria-hidden="true">
+                <div id="timer-progress-bar" class="timer-progress-bar" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <!-- Session Progress & Reset Day -->
+            <div class="session-progress">
+              <div class="session-progress-top">
+                <div class="rounds-counter">
+                  <span id="rounds-completed-count" class="rounds-completed-count tabular-nums">0</span>
+                  <span id="rounds-total-label" class="rounds-total-label tabular-nums">/ 3 ROUNDS</span>
+                </div>
+
+                <div class="session-progress-right">
+                  <span id="moves-completed-label" class="moves-completed-label tabular-nums">0 / 15 moves</span>
+                  <button id="reset-day-btn" type="button" class="btn btn-subtle btn-sm">
+                    Reset Day
+                  </button>
+                </div>
+              </div>
+
+              <div class="overall-progress-track" aria-hidden="true">
+                <div id="overall-progress-bar" class="overall-progress-bar" style="width: 0%"></div>
+              </div>
+
+              <!-- Calm Completion Notice -->
+              <div id="session-complete-note" class="session-complete-note is-hidden" role="status">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>Session complete. Saved to your workout history.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Session Totals Strip -->
+        <div class="totals-strip" aria-label="Session volume totals">
+          <div class="total-item">
+            <div class="total-label">Push-ups</div>
+            <div id="stat-pushups" class="total-value tabular-nums">0 / 30</div>
+          </div>
+          <div class="total-item">
+            <div class="total-label">Squats</div>
+            <div id="stat-squats" class="total-value tabular-nums">0 / 60</div>
+          </div>
+          <div class="total-item">
+            <div class="total-label">Sit-ups</div>
+            <div id="stat-situps" class="total-value tabular-nums">0 / 60</div>
+          </div>
+          <div class="total-item">
+            <div class="total-label">Snow Angels</div>
+            <div id="stat-angels" class="total-value tabular-nums">0 / 36</div>
+          </div>
+          <div class="total-item total-item-wide">
+            <div class="total-label">Plank Time</div>
+            <div id="stat-plank" class="total-value tabular-nums">0:00 / 2:30</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rounds Checklist -->
+      <main id="rounds-container" class="rounds-list" aria-label="Workout Rounds">
+        <!-- Rendered dynamically by src/app.js -->
+      </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- HISTORY & STREAK VIEW                                                 -->
+    <!-- ===================================================================== -->
+    <div id="view-history" class="view-panel is-hidden" role="tabpanel" aria-labelledby="tab-history">
+      <!-- Streak & Summary KPI Cards -->
+      <section class="history-stats-grid" aria-label="Workout streaks and completion stats">
+        <div class="matte-card stat-card">
+          <div class="stat-card-eyebrow">Current Streak</div>
+          <div class="stat-card-value-row">
+            <span id="history-streak" class="stat-card-number text-amber tabular-nums">0</span>
+            <span class="stat-card-unit">consecutive days</span>
+          </div>
+        </div>
+
+        <div class="matte-card stat-card">
+          <div class="stat-card-eyebrow">Best Streak</div>
+          <div class="stat-card-value-row">
+            <span id="history-best-streak" class="stat-card-number text-lilac tabular-nums">0</span>
+            <span class="stat-card-unit">day record</span>
+          </div>
+        </div>
+
+        <div class="matte-card stat-card">
+          <div class="stat-card-eyebrow">Completed Days</div>
+          <div class="stat-card-value-row">
+            <span id="history-completed-days" class="stat-card-number text-ink tabular-nums">0</span>
+            <span class="stat-card-unit">full sessions</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive 28-Day (4-Week) Calendar Grid -->
+      <section class="matte-card history-section" aria-label="28-day workout timeline">
+        <div class="section-header">
+          <div>
+            <h2 class="editorial-title section-title">28-Day Timeline</h2>
+            <p class="section-subtitle">4-week view — tap any date to inspect or log that session</p>
+          </div>
+          <div class="timeline-legend">
+            <span class="legend-item">
+              <span class="legend-swatch swatch-complete" aria-hidden="true"></span> Complete
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch swatch-partial" aria-hidden="true"></span> Partial
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch swatch-weekend" aria-hidden="true"></span> Weekend (5R)
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot" aria-hidden="true"></span> Note
+            </span>
+          </div>
+        </div>
+
+        <div id="timeline-weekdays" class="timeline-weekdays" aria-hidden="true">
+          <span>Mon</span>
+          <span>Tue</span>
+          <span>Wed</span>
+          <span>Thu</span>
+          <span>Fri</span>
+          <span>Sat</span>
+          <span>Sun</span>
+        </div>
+
+        <div id="timeline-grid" class="timeline-grid" role="grid" aria-label="28-day workout calendar">
+          <!-- Rendered dynamically by src/app.js -->
+        </div>
+      </section>
+
+      <!-- Per-Day Session Notes -->
+      <section class="matte-card history-section session-note-section" aria-label="Session notes">
+        <div class="section-header">
+          <div>
+            <h2 class="editorial-title section-title">Session Note</h2>
+            <p id="session-note-date" class="section-subtitle">Mon, Dec 14, 2026</p>
+          </div>
+          <span id="session-note-saved" class="note-saved-badge is-hidden" aria-live="polite">Saved</span>
+        </div>
+
+        <div class="note-editor-wrap">
+          <label for="session-note-input" class="sr-only">Session note for selected date</label>
+          <textarea
+            id="session-note-input"
+            class="note-textarea"
+            rows="3"
+            maxlength="600"
+            placeholder="Record energy, form cues, or how this session felt..."
+          ></textarea>
+        </div>
+
+        <div id="recent-notes-wrap" class="recent-notes-wrap is-hidden">
+          <div class="recent-notes-label">Saved Notes</div>
+          <ul id="recent-notes-list" class="recent-notes-list">
+            <!-- Rendered dynamically by src/app.js -->
+          </ul>
+        </div>
+      </section>
+
+      <!-- Lifetime Cumulative Volume -->
+      <section class="matte-card history-section" aria-label="Lifetime volume totals">
+        <div class="section-header">
+          <h2 class="editorial-title section-title">Lifetime Volume</h2>
+        </div>
+        <div class="lifetime-grid">
+          <div class="matte-elevated lifetime-item">
+            <div class="total-label">Push-ups</div>
+            <div id="life-pushups" class="lifetime-value tabular-nums">0</div>
+          </div>
+          <div class="matte-elevated lifetime-item">
+            <div class="total-label">Squats</div>
+            <div id="life-squats" class="lifetime-value tabular-nums">0</div>
+          </div>
+          <div class="matte-elevated lifetime-item">
+            <div class="total-label">Sit-ups</div>
+            <div id="life-situps" class="lifetime-value tabular-nums">0</div>
+          </div>
+          <div class="matte-elevated lifetime-item">
+            <div class="total-label">Snow Angels</div>
+            <div id="life-angels" class="lifetime-value tabular-nums">0</div>
+          </div>
+          <div class="matte-elevated lifetime-item lifetime-item-wide">
+            <div class="total-label">Plank Time</div>
+            <div id="life-plank" class="lifetime-value tabular-nums">0:00</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Desktop Keyboard Shortcuts Hint Footer -->
+    <footer class="shortcuts-footer" aria-label="Keyboard shortcuts">
+      <span class="shortcut-item"><kbd>Space</kbd> Timer</span>
+      <span class="shortcut-sep" aria-hidden="true">·</span>
+      <span class="shortcut-item"><kbd>Enter</kbd> Next move</span>
+      <span class="shortcut-sep" aria-hidden="true">·</span>
+      <span class="shortcut-item"><kbd>←</kbd><kbd>→</kbd> Days</span>
+      <span class="shortcut-sep" aria-hidden="true">·</span>
+      <span class="shortcut-item"><kbd>M</kbd> Mute</span>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- STICKY / DOCKED "NEXT UP" GUIDED ACTION BAR                           -->
+  <!-- ===================================================================== -->
+  <aside id="next-up-bar" class="next-up-bar" data-bar-state="move" aria-label="Next Up Guided Action">
+    <div class="next-up-inner">
+      <div class="next-up-info">
+        <div id="next-up-eyebrow" class="next-up-eyebrow tabular-nums">NEXT UP · ROUND 1</div>
+        <div id="next-up-title" class="next-up-title">Push-ups · 10 reps</div>
+      </div>
+      <div class="next-up-actions">
+        <button id="next-up-secondary-btn" type="button" class="btn btn-ghost btn-sm is-hidden">
+          Skip
+        </button>
+        <button id="next-up-cta-btn" type="button" class="btn btn-amber next-up-cta">
+          <span id="next-up-cta-text">Mark Done</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- UNDO TOAST CONTAINER                                                  -->
+  <!-- ===================================================================== -->
+  <div
+    id="toast-container"
+    class="toast-container"
+    role="region"
+    aria-label="Notifications"
+    aria-live="polite"
+  ></div>
+
+  <!-- ===================================================================== -->
+  <!-- SETTINGS & BACKUP MODAL                                               -->
+  <!-- ===================================================================== -->
+  <div
+    id="settings-modal"
+    class="modal-backdrop is-hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="settings-modal-title"
+  >
+    <div class="modal-panel matte-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="settings-modal-title" class="editorial-title modal-title">Settings &amp; Backup</h2>
+          <p class="modal-subtitle">Customize timers, final-round planks, and local backups</p>
+        </div>
+        <button
+          id="settings-close-btn"
+          type="button"
+          class="icon-btn icon-btn-bordered"
+          aria-label="Close settings"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Setting: Rest Timer Duration -->
+        <div class="setting-block">
+          <div class="setting-label-row">
+            <span class="setting-label">Between-Round Rest Timer</span>
+            <span class="setting-hint">Default 60s</span>
+          </div>
+          <div class="segmented-group" role="group" aria-label="Rest timer duration">
+            <button type="button" class="rest-duration-btn tabular-nums" data-rest-seconds="30">30s</button>
+            <button type="button" class="rest-duration-btn tabular-nums" data-rest-seconds="45">45s</button>
+            <button type="button" class="rest-duration-btn tabular-nums is-active" data-rest-seconds="60">60s</button>
+            <button type="button" class="rest-duration-btn tabular-nums" data-rest-seconds="90">90s</button>
+          </div>
+        </div>
+
+        <!-- Setting: Auto-prompt rest after completing a round -->
+        <div class="setting-row">
+          <div class="setting-row-text">
+            <div class="setting-label">Rest prompt after each round</div>
+            <div class="setting-desc">Offer one-tap rest countdown when a round finishes</div>
+          </div>
+          <button
+            id="setting-auto-rest-toggle"
+            type="button"
+            role="switch"
+            aria-checked="true"
+            class="toggle-switch is-on"
+            aria-label="Rest prompt after each round"
+          >
+            <span class="toggle-thumb" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <!-- Setting: Side-Plank Mode -->
+        <div class="setting-block">
+          <div class="setting-label-row">
+            <span class="setting-label">Final Round Side-Plank Mode</span>
+          </div>
+          <div class="mode-option-group" role="radiogroup" aria-label="Side plank mode">
+            <button
+              type="button"
+              role="radio"
+              aria-checked="true"
+              class="sideplank-mode-btn is-active"
+              data-sideplank-mode="total30"
+            >
+              <span class="mode-option-title">30s total</span>
+              <span class="mode-option-desc">2:30 weekday / 4:30 weekend plank totals + optional Run Other Side button</span>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked="false"
+              class="sideplank-mode-btn"
+              data-sideplank-mode="each30"
+            >
+              <span class="mode-option-title">30s each side (L + R)</span>
+              <span class="mode-option-desc">Sequential Left 0:30 → 5s switch → Right 0:30 (3:00 weekday / 5:00 weekend)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Setting: Sound Chimes -->
+        <div class="setting-row">
+          <div class="setting-row-text">
+            <div class="setting-label">Audio Chimes</div>
+            <div class="setting-desc">Soft Web Audio cues for start, 3-2-1 countdown, and completion</div>
+          </div>
+          <button
+            id="setting-sound-toggle"
+            type="button"
+            role="switch"
+            aria-checked="true"
+            class="toggle-switch is-on"
+            aria-label="Audio chimes"
+          >
+            <span class="toggle-thumb" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <!-- Setting: JSON Export / Import Backup -->
+        <div class="setting-block setting-block-divider">
+          <div class="setting-label-row">
+            <span class="setting-label">Backup &amp; Restore</span>
+            <span class="setting-hint">Stored locally in browser</span>
+          </div>
+          <div class="backup-actions">
+            <button id="export-json-btn" type="button" class="btn btn-ghost">
+              Export JSON
+            </button>
+            <button id="import-json-btn" type="button" class="btn btn-ghost">
+              Import JSON
+            </button>
+            <input
+              id="import-json-input"
+              type="file"
+              accept="application/json,.json"
+              class="sr-only"
+              aria-label="Import backup JSON file"
+            />
+          </div>
+          <div id="backup-status-msg" class="backup-status is-hidden" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zero-module local scripts for file:// and single-file standalone bundling -->
+  <script src="src/timer-audio.js"></script>
+  <script src="src/bloom-canvas.js"></script>
+  <script src="src/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
