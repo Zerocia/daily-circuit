@@ -1,5 +1,5 @@
 /* Daily Circuit — Offline-First PWA Service Worker */
-const CACHE_NAME = 'daily-circuit-v2';
+const CACHE_NAME = 'daily-circuit-v3';
 
 const APP_SHELL = [
   './',

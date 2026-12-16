@@ -7,7 +7,7 @@
   const LEGACY_V2_KEY = 'calisthenics_circuit_sessions_v2';
   const LEGACY_V3_KEY = 'calisthenics_circuit_state_v3';
   const STORAGE_KEY_V4 = 'calisthenics_circuit_state_v4';
-  const PLAN_START_ISO = '2026-12-14'; // Monday, December 14, 2026 = Day 1
+  const PLAN_START_ISO = '2026-12-21'; // Monday, December 21, 2026 = Day 1
   const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   const ALLOWED_REST_SECONDS = [60, 90, 120];
   const SIDE_SWITCH_SECONDS = 5;
@@ -1684,7 +1684,7 @@
       dom.prestartBanner.classList.add('is-hidden');
     } else {
       dom.dayHeadline.textContent = 'PRE-START';
-      dom.daySubtitle.textContent = `Day 1 starts Mon, Dec 14 · ${modeShort}`;
+      dom.daySubtitle.textContent = `Day 1 starts Mon, Dec 21 · ${modeShort}`;
       dom.prestartBanner.classList.remove('is-hidden');
     }
 

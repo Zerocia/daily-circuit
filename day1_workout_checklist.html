@@ -3131,11 +3131,11 @@ kbd {
       <h1 id="day-headline" class="editorial-title day-headline">DAY 1</h1>
       <p id="day-subtitle" class="day-subtitle">Normal Day · 3 Rounds · ~20 min</p>
 
-      <!-- Pre-Start Quick Action (shown when viewing dates before Dec 14, 2026) -->
+      <!-- Pre-Start Quick Action (shown when viewing dates before Dec 21, 2026) -->
       <div id="prestart-banner" class="prestart-banner matte-elevated is-hidden" role="status">
-        <span class="prestart-text">Day 1 starts Mon, Dec 14, 2026 — you can still log a warm-up today.</span>
+        <span class="prestart-text">Day 1 starts Mon, Dec 21, 2026 — you can still log a warm-up today.</span>
         <button id="jump-day1-btn" type="button" class="btn btn-amber btn-sm">
-          Jump to Day 1 (Dec 14)
+          Jump to Day 1 (Dec 21)
         </button>
       </div>
 
@@ -3156,7 +3156,7 @@ kbd {
           </button>
 
           <div class="date-nav-display">
-            <div id="nav-date-label" class="nav-date-label">Mon, Dec 14, 2026</div>
+            <div id="nav-date-label" class="nav-date-label">Mon, Dec 21, 2026</div>
             <div id="nav-volume-label" class="nav-volume-label tabular-nums">Normal · 3 Rounds</div>
           </div>
 
@@ -3911,7 +3911,7 @@ kbd {
         <div class="section-header">
           <div>
             <h2 class="editorial-title section-title">Session Note</h2>
-            <p id="session-note-date" class="section-subtitle">Mon, Dec 14, 2026</p>
+            <p id="session-note-date" class="section-subtitle">Mon, Dec 21, 2026</p>
           </div>
           <span id="session-note-saved" class="note-saved-badge is-hidden" aria-live="polite">Saved</span>
         </div>
@@ -5817,7 +5817,7 @@ kbd {
   const LEGACY_V2_KEY = 'calisthenics_circuit_sessions_v2';
   const LEGACY_V3_KEY = 'calisthenics_circuit_state_v3';
   const STORAGE_KEY_V4 = 'calisthenics_circuit_state_v4';
-  const PLAN_START_ISO = '2026-12-14'; // Monday, December 14, 2026 = Day 1
+  const PLAN_START_ISO = '2026-12-21'; // Monday, December 21, 2026 = Day 1
   const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   const ALLOWED_REST_SECONDS = [60, 90, 120];
   const SIDE_SWITCH_SECONDS = 5;
@@ -7494,7 +7494,7 @@ kbd {
       dom.prestartBanner.classList.add('is-hidden');
     } else {
       dom.dayHeadline.textContent = 'PRE-START';
-      dom.daySubtitle.textContent = `Day 1 starts Mon, Dec 14 · ${modeShort}`;
+      dom.daySubtitle.textContent = `Day 1 starts Mon, Dec 21 · ${modeShort}`;
       dom.prestartBanner.classList.remove('is-hidden');
     }
 
